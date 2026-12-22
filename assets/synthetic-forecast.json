@@ -1,0 +1,87 @@
+{
+  "event_id": "SYNTHETIC",
+  "event_probability": 0.25,
+  "reference_probability": 0.5,
+  "as_of": "2025-01-01T00:00:00+00:00",
+  "window_start_inclusive": "2025-01-02T00:00:00+00:00",
+  "window_end_exclusive": "2025-01-04T00:00:00+00:00",
+  "trigger_tree": {
+    "trigger_probability": 0.2,
+    "event_given_trigger": 0.65,
+    "event_given_no_trigger": 0.15
+  },
+  "scenarios": [
+    {
+      "id": "S0",
+      "probability": 0.65,
+      "probability_lower": 0,
+      "probability_upper": 1
+    },
+    {
+      "id": "S1",
+      "probability": 0.15,
+      "probability_lower": 0,
+      "probability_upper": 1
+    },
+    {
+      "id": "S2",
+      "probability": 0.1,
+      "probability_lower": 0,
+      "probability_upper": 1
+    },
+    {
+      "id": "S3",
+      "probability": 0.1,
+      "probability_lower": 0,
+      "probability_upper": 1
+    }
+  ],
+  "instruments": [
+    {
+      "ticker": "TEST-A",
+      "returns": [
+        -0.06,
+        0.04,
+        0.18,
+        0.12
+      ],
+      "round_trip_cost": 0.004
+    }
+  ],
+  "price_rule": {
+    "dates": [
+      "2025-01-02",
+      "2025-01-03"
+    ],
+    "benchmark": "TEST-B",
+    "currency": "USD",
+    "field": "unadjusted_close",
+    "timezone": "UTC",
+    "universe": [
+      "TEST-A",
+      "TEST-B"
+    ],
+    "registered_at": "2025-01-01T00:00:00+00:00",
+    "first_close": "2025-01-02T16:00:00+00:00",
+    "last_close": "2025-01-03T16:00:00+00:00",
+    "paper_long": [
+      "TEST-A"
+    ]
+  },
+  "shock_rule": {
+    "metric": "loss",
+    "unit": "units/day",
+    "baseline": "previous week",
+    "source": "synthetic",
+    "registered_at": "2025-01-01T00:00:00+00:00",
+    "minimum_loss": 10,
+    "consecutive_days": 2,
+    "dates": [
+      "2025-01-02",
+      "2025-01-03"
+    ]
+  },
+  "event_definition": "虚构示例。测试地区在观察窗内至少一次发布模拟政策。",
+  "forecast_type": "synthetic",
+  "decision_status": "paper_only"
+}

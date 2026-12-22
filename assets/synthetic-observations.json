@@ -1,0 +1,85 @@
+{
+  "event_id": "SYNTHETIC",
+  "reviewed_at": "2025-01-05T00:00:00+00:00",
+  "evidence": [
+    {
+      "id": "one",
+      "cluster": "one",
+      "url": "synthetic:one",
+      "published": "2025-01-04",
+      "available_at": "2025-01-04T00:00:00+00:00",
+      "supports": "yes",
+      "verified": true
+    },
+    {
+      "id": "two",
+      "cluster": "two",
+      "url": "synthetic:two",
+      "published": "2025-01-04",
+      "available_at": "2025-01-04T00:00:00+00:00",
+      "supports": "yes",
+      "verified": true
+    }
+  ],
+  "resolution": {
+    "status": "yes",
+    "reason": "test fixture",
+    "reviewer": "test",
+    "evidence_ids": [
+      "one",
+      "two"
+    ],
+    "occurred_at": "2025-01-02T00:00:00+00:00",
+    "definition_matched": true
+  },
+  "shock_observations": {
+    "metric": "loss",
+    "unit": "units/day",
+    "baseline": "previous week",
+    "source": "synthetic",
+    "available_at": "2025-01-04T00:00:00+00:00",
+    "loss": {
+      "2025-01-02": 10,
+      "2025-01-03": 11
+    }
+  },
+  "prices": {
+    "dates": [
+      "2025-01-02",
+      "2025-01-03"
+    ],
+    "benchmark": "TEST-B",
+    "currency": "USD",
+    "field": "unadjusted_close",
+    "timezone": "UTC",
+    "universe": [
+      "TEST-A",
+      "TEST-B"
+    ],
+    "basis": "preregistered",
+    "available_at": "2025-01-04T00:00:00+00:00",
+    "series": {
+      "TEST-A": {
+        "values": [
+          100,
+          120
+        ],
+        "sources": [
+          "test"
+        ],
+        "unit": "USD"
+      },
+      "TEST-B": {
+        "values": [
+          100,
+          103
+        ],
+        "sources": [
+          "test"
+        ],
+        "unit": "USD"
+      }
+    }
+  },
+  "forecast_sha256": "dc5e96eb44f56797ba0d1397460cdc15f7b5020897687734acfac628e362dfff"
+}
