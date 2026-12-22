@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env*
+cases/
+input.json
+observations.json
+ledger.json
+*.log
+*.zip
+*.pem
+*.key
