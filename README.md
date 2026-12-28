@@ -27,17 +27,19 @@
 
 </details>
 
-## 可选复算 · v4.1.2
+## 可选复算 · v4.1.5
+
+先用 `--summary` 看中文结果，去掉该选项再查详细记录。新版会检查材料发布时间、可见时间及常见的重复引用。独立性和同日先后仍需人工核实。
 
 需 Python 3.9 及以上版本，系统需可用的 IANA 时区数据。脚本使用标准库，在项目根目录运行。示例完全虚构，未连接行情、账户或下单服务。
 
 ```sh
 python3 -B scripts/decision_boundaries.py assets/synthetic-forecast.json
-python3 -B scripts/event_review.py assets/synthetic-forecast.json assets/synthetic-observations.json
+python3 -B scripts/event_review.py assets/synthetic-forecast.json assets/synthetic-observations.json --summary
 python3 -B -m unittest discover -s tests
 ```
 
-第三条命令运行 64 项本地测试，含 41 项新增检查。[定性与边界测试](tests/test_qualitative.py) 用虚构数据演示登记、裁决、汇总和纠错。
+第三条命令运行本地测试，覆盖材料时间和重复来源。[定性与边界测试](tests/test_qualitative.py) 用虚构数据演示登记、裁决、汇总和纠错。
 
 先读第一条命令的四种情景权重和成本后均值，再比较第二条命令的模拟观察。虚构情景 S2 代表事件和冲击都发生。示例中的概率、价格和收费都由人为设定。此仓库不包含真实事件、账户、行情档案或历史业绩。
 

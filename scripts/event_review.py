@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+from urllib.parse import parse_qsl, urlsplit
 from datetime import datetime, date, timezone
 from functools import wraps
 from pathlib import Path
@@ -112,6 +113,39 @@ def transmission(data, **overrides):
     return result
 
 
+def source_key(value):
+    """Ignore fragments and common analytics tags, keep article identifiers."""
+    url = urlsplit(value.strip())
+    query = sorted((k, v) for k, v in parse_qsl(url.query, keep_blank_values=True)
+                   if not k.casefold().startswith("utm_")
+                   and k.casefold() not in {"gclid", "fbclid", "msclkid"})
+    if url.scheme in ("http", "https"):
+        require(url.hostname and url.username is None, "Check public source URL")
+        port = url.port
+        standard = 443 if url.scheme == "https" else 80
+        domain = (url.hostname.rstrip(".").casefold(), None if port == standard else port)
+        return ("web", domain, url.path or "/", tuple(query))
+    return (url.scheme, url.netloc, url.path, tuple(query))
+
+
+def check_publication(item, available, earliest=None):
+    """Date-only labels follow the stated availability offset unless timed."""
+    stamp = instant(item["published_at"]) if item.get("published_at") is not None else None
+    if stamp is not None:
+        require(stamp <= available, "Publication later than availability")
+        if earliest is not None:
+            require(stamp >= earliest, "Publication predates the outcome or full coverage")
+    if item.get("published") is not None:
+        day = date.fromisoformat(item["published"])
+        if stamp is not None:
+            require(stamp.date() == day, "Publication date and timestamp disagree")
+        else:
+            require(day <= available.date(), "Publication day after availability")
+            if earliest is not None:
+                require(day >= earliest.astimezone(available.tzinfo).date(),
+                        "Publication day predates outcome or full coverage")
+
+
 def event_score(data, record, start, end, checked):
     """Require human adjudication. A missing affirmative report never proves a negative."""
     decision = record["resolution"]
@@ -123,11 +157,10 @@ def event_score(data, record, start, end, checked):
     for item in record["evidence"]:
         require(item["id"].strip() and item["id"] not in evidence and item["cluster"].strip()
                 and item["url"].strip(), "Missing/duplicate evidence")
-        require(date.fromisoformat(item["published"]) <= checked.date(), "Future evidence")
+        require(item.get("published"), "Publication date required")
         available = instant(item["available_at"])
         require(available <= checked, "Observation evidence not yet available")
-        if item.get("published_at") is not None:
-            require(instant(item["published_at"]) <= available, "Publication later than availability")
+        check_publication(item, available)
         if "retrieved_at" in item:
             require(available <= instant(item["retrieved_at"]) <= checked, "Invalid observation retrieval")
         evidence[item["id"]] = item
@@ -146,12 +179,13 @@ def event_score(data, record, start, end, checked):
     require(all(x.get("supports") == status and x.get("verified") is True for x in cited),
             "Review requires verified, directionally consistent evidence")
     require(len({x["cluster"].strip().casefold() for x in cited}) >= 2, "Two independent clusters required")
-    require(len({x["url"].strip().split("#")[0] for x in cited}) >= 2, "Repeated source URL")
+    require(len({source_key(x["url"]) for x in cited}) >= 2, "Repeated source URL")
     require(not any(x.get("verified") is True and x.get("supports") in {"yes","no"} and x["supports"] != status
                     for x in evidence.values()), "Conflicting evidence must remain disputed")
     earliest = instant(decision["occurred_at"]) if status == "yes" else end
     for item in cited:
         available = instant(item["available_at"])
+        check_publication(item, available, earliest)
         require(earliest <= available <= checked, "Evidence unavailable or predates outcome")
     if status == "yes":
         require(start <= instant(decision["occurred_at"]) < end, "Outside forecast window")
@@ -317,7 +351,7 @@ def qualitative(data, record, start, end, checked):
         require(end <= planned and (decision["status"] not in ("yes","no") or checked >= planned),
                 "Respect the predeclared review time")
     event = event_score(data, record, start, end, checked)
-    return dict(version="4.1.2", event_id=data["event_id"], forecast_sha256=record["forecast_sha256"],
+    return dict(version="4.1.5", event_id=data["event_id"], forecast_sha256=record["forecast_sha256"],
                 forecast_type="qualitative", score_scope="qualitative_unscored",
                 observation_sha256=digest(as_json(record).encode()), reviewed_at=record["reviewed_at"],
                 timing=record.get("timing","no_registration_proof"), event=event,
@@ -342,8 +376,7 @@ def review(blob, record):
     for item in data.get("evidence", []):
         available = instant(item["available_at"])
         require(available <= cutoff, "Forecast evidence after cutoff")
-        if item.get("published_at") is not None:
-            require(instant(item["published_at"]) <= available, "Future publication in forecast")
+        check_publication(item, available)
         if "retrieved_at" in item:
             require(available <= instant(item["retrieved_at"]) <= cutoff, "Late retrieval in forecast")
     for quote in data.get("quote_snapshots", []):
@@ -364,7 +397,7 @@ def review(blob, record):
     shock = shock_score(data, record, forecast, checked)
     state = {(0,0):0, (1,0):1, (1,1):2, (0,1):3}.get((event["outcome"], shock["outcome"]))
     prices = compare_prices(data, record, checked, forecast, state)
-    return dict(version="4.1", event_id=data["event_id"], forecast_sha256=digest(blob),
+    return dict(version="4.1.5", event_id=data["event_id"], forecast_sha256=digest(blob),
                 score_scope="single_record_diagnostic_only", forecast_type=data.get("forecast_type","unknown"),
                 timing=record.get("timing","no_registration_proof"),
                 observation_sha256=digest(as_json(record).encode()), reviewed_at=record["reviewed_at"],
@@ -373,19 +406,42 @@ def review(blob, record):
                 execution_status="not_evaluated", calibration="not_established")
 
 
+def summary(result):
+    event = result["event"]
+    names = {"yes": "已发生", "no": "未发生", "pending": "材料不足，待核",
+             "disputed": "证据有分歧，暂不裁决"}
+    lines = ["复核时间 " + result["reviewed_at"], "事件判断 · " + names[event["status"]],
+             "理由 · " + event["reason"]]
+    if event["brier"] is None:
+        lines.append("本次不计概率分数。")
+    else:
+        lines.append(f"事前给定概率 {event['probability']:.2%}，单次 Brier 分数 {event['brier']:.6g}。")
+    shock = result.get("shock")
+    if shock and shock.get("outcome") in (0, 1):
+        lines.append("实际冲击 · " + ("达到事前门槛" if shock["outcome"] else "未达到事前门槛"))
+    else:
+        lines.append("实际冲击 · 未判定")
+    lines.append("以上只复核输入材料。单次结果不能证明预测能力，也不代表交易收益。")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("forecast", type=Path)
     parser.add_argument("observations", type=Path)
     parser.add_argument("--save", type=Path, help="New path only. Never updates the forecast.")
+    parser.add_argument("--summary", action="store_true", help="Show a concise review in Chinese")
     args = parser.parse_args()
     try:
-        result = as_json(review(args.forecast.read_bytes(), read(args.observations)))
+        report = review(args.forecast.read_bytes(), read(args.observations))
+        result = as_json(report)
         if args.save:
             with args.save.open("x", encoding="utf8") as handle:
                 handle.write(result)
         else:
-            print(result, end="")
+            print(summary(report) if args.summary else result, end="")
+        if args.save and args.summary:
+            print(summary(report), end="")
     except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
         parser.exit(2, f"Review error: {exc}\n")
 

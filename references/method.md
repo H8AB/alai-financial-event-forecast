@@ -64,3 +64,11 @@ E 表示事件，D 表示经济冲击。给定 p = P(E)、d = P(D|E)、n = P(D|�
 ## 建议输出顺序
 
 首页先写事件结论、时窗、核心依据、相反路径、关键局限和下一项核验。详情附参数、四种情景、资产与产品映射、原始来源和评分。将事实、主观判断、假设、事后观察与未知逐项标明。
+
+## 简短复盘
+
+在项目目录用虚构案例练习。去掉 --summary 可读结构化记录。日期相同不保证时刻相同，需要对照原始披露和时区。脚本不核验网页正文或实际来源独立性。
+
+```sh
+python3 -B scripts/event_review.py assets/synthetic-forecast.json assets/synthetic-observations.json --summary
+```
