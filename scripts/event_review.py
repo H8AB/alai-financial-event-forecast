@@ -351,7 +351,7 @@ def qualitative(data, record, start, end, checked):
         require(end <= planned and (decision["status"] not in ("yes","no") or checked >= planned),
                 "Respect the predeclared review time")
     event = event_score(data, record, start, end, checked)
-    return dict(version="4.1.6", event_id=data["event_id"], forecast_sha256=record["forecast_sha256"],
+    return dict(version="4.1.7", event_id=data["event_id"], forecast_sha256=record["forecast_sha256"],
                 forecast_type="qualitative", score_scope="qualitative_unscored",
                 observation_sha256=digest(as_json(record).encode()), reviewed_at=record["reviewed_at"],
                 timing=record.get("timing","no_registration_proof"), event=event,
@@ -397,7 +397,7 @@ def review(blob, record):
     shock = shock_score(data, record, forecast, checked)
     state = {(0,0):0, (1,0):1, (1,1):2, (0,1):3}.get((event["outcome"], shock["outcome"]))
     prices = compare_prices(data, record, checked, forecast, state)
-    return dict(version="4.1.6", event_id=data["event_id"], forecast_sha256=digest(blob),
+    return dict(version="4.1.7", event_id=data["event_id"], forecast_sha256=digest(blob),
                 score_scope="single_record_diagnostic_only", forecast_type=data.get("forecast_type","unknown"),
                 timing=record.get("timing","no_registration_proof"),
                 observation_sha256=digest(as_json(record).encode()), reviewed_at=record["reviewed_at"],
@@ -425,14 +425,36 @@ def summary(result):
     return "\n".join(lines) + "\n"
 
 
+def coverage(start, days, ready, first, last):
+    """Full days before usable replenishment. Window bounds are inclusive."""
+    require(all(type(i) is int for i in (start, days, ready, first, last)),
+            "Use whole days only")
+    require(1 <= start <= first <= last and days >= 0 and ready >= start,
+            "Invalid stock or observation dates")
+    need = start + days
+    left, right = max(first, need), min(last + 1, ready)
+    return dict(window=[first, last], first_day_needing_supply=need,
+                uncovered_days_before_arrival=max(0, right - left),
+                gap_inclusive=[left, right - 1] if left < right else None,
+                actual_production_effect="unknown")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("forecast", type=Path)
-    parser.add_argument("observations", type=Path)
+    parser.add_argument("forecast", type=Path, nargs="?")
+    parser.add_argument("observations", type=Path, nargs="?")
+    parser.add_argument("--coverage", nargs=5, type=int, metavar=("START", "DAYS", "READY", "FIRST", "LAST"), help="Day numbers from 1, measured at start of day")
     parser.add_argument("--save", type=Path, help="New path only. Never updates the forecast.")
     parser.add_argument("--summary", action="store_true", help="Show a concise review in Chinese")
     args = parser.parse_args()
     try:
+        if args.coverage is not None:
+            if args.forecast or args.observations or args.summary or args.save:
+                parser.error("--coverage is a separate read-only check")
+            print(as_json(coverage(*args.coverage)), end="")
+            return
+        if not args.forecast or not args.observations:
+            parser.error("Supply both forecast and observations")
         report = review(args.forecast.read_bytes(), read(args.observations))
         result = as_json(report)
         if args.save:

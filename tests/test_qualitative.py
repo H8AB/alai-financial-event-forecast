@@ -20,6 +20,30 @@ END = "2025-01-04T00:00:00Z"
 CHECK = "2025-01-05T00:00:00Z"
 
 
+class CoverageChecks(unittest.TestCase):
+    def test_timing(self):
+        from event_review import coverage
+        on_time = coverage(1, 12, 13, 8, 14)
+        self.assertEqual(on_time["first_day_needing_supply"], 13)
+        self.assertIsNone(on_time["gap_inclusive"])
+        late = coverage(1, 12, 14, 8, 14)
+        self.assertEqual(late["gap_inclusive"], [13, 13])
+        self.assertEqual(late["actual_production_effect"], "unknown")
+        self.assertEqual(coverage(5, 12, 20, 8, 14)["uncovered_days_before_arrival"], 0)
+
+    def test_bounds(self):
+        from event_review import coverage
+        for bad in [(1,-1,13,8,14),(1,12,13,14,8),(5,12,4,8,14),(1,True,14,8,14),(9,0,13,8,14)]:
+            with self.assertRaises(ValueError):
+                coverage(*bad)
+        for days in range(18):
+            for ready in range(1,20):
+                expected = [d for d in range(8,15) if days < d < ready]
+                out = coverage(1, days, ready, 8, 14)
+                self.assertEqual(out["uncovered_days_before_arrival"], len(expected))
+                self.assertEqual(out["gap_inclusive"], [expected[0],expected[-1]] if expected else None)
+
+
 def note(key="case-1"):
     return dict(event_id=key, forecast_type="qualitative", sample_origin="prospective",
                 as_of=CUT, window_start_inclusive=START, window_end_exclusive=END,
