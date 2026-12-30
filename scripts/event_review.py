@@ -351,7 +351,7 @@ def qualitative(data, record, start, end, checked):
         require(end <= planned and (decision["status"] not in ("yes","no") or checked >= planned),
                 "Respect the predeclared review time")
     event = event_score(data, record, start, end, checked)
-    return dict(version="4.1.5", event_id=data["event_id"], forecast_sha256=record["forecast_sha256"],
+    return dict(version="4.1.6", event_id=data["event_id"], forecast_sha256=record["forecast_sha256"],
                 forecast_type="qualitative", score_scope="qualitative_unscored",
                 observation_sha256=digest(as_json(record).encode()), reviewed_at=record["reviewed_at"],
                 timing=record.get("timing","no_registration_proof"), event=event,
@@ -397,7 +397,7 @@ def review(blob, record):
     shock = shock_score(data, record, forecast, checked)
     state = {(0,0):0, (1,0):1, (1,1):2, (0,1):3}.get((event["outcome"], shock["outcome"]))
     prices = compare_prices(data, record, checked, forecast, state)
-    return dict(version="4.1.5", event_id=data["event_id"], forecast_sha256=digest(blob),
+    return dict(version="4.1.6", event_id=data["event_id"], forecast_sha256=digest(blob),
                 score_scope="single_record_diagnostic_only", forecast_type=data.get("forecast_type","unknown"),
                 timing=record.get("timing","no_registration_proof"),
                 observation_sha256=digest(as_json(record).encode()), reviewed_at=record["reviewed_at"],
