@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>铜精矿供应  /  库存衔接</title><style>*{box-sizing:border-box}body{margin:0;padding:3.5vw 14px;background:#edf1f4;color:#16304a;font:16px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:850px;margin:auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px #152d4910}
+header,section,footer{padding:26px clamp(18px,5vw,44px)}
+header{background:#102b43;color:#fff;border-top:6px solid var(--bright)}
+small,footer{font-size:13px;color:#52657b}header small{color:#bccee0}header strong{color:var(--bright);font-size:14px;letter-spacing:.08em}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.35;letter-spacing:-.02em;margin:14px 0 8px;text-wrap:balance}
+h2{font-size:19px;line-height:1.4;margin:0 0 6px}p{margin:4px 0}
+header p{color:#deebf5}section{padding-bottom:14px}footer{padding-top:8px}
+.inset{background:#f0f6f8;border-left:4px solid var(--tone);padding:14px 18px;margin:20px 0 0}
+.inset b{display:block;font-size:14px;color:var(--tone);margin-bottom:3px}
+.row,.inset{break-inside:avoid}.line{display:flex;align-items:baseline;gap:6px 14px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:540px){body{padding:0}main{border-radius:0}header,section{padding-top:20px}.line{gap:4px 10px}}
+@media print{@page{margin:12mm}body{padding:0;background:white}main{box-shadow:none;border-radius:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+:root{--bright:#ffce82;--tone:#9d4c12}
+.row{border-bottom:1px solid #dbe2eb;padding:20px 0}
+.days{display:grid;gap:5px;margin:12px 0 0;text-align:center}
+.days span{font-size:13px;color:#52657b}.days b{display:block;background:#ddf3eb;color:#126551;border-radius:6px;padding:12px 0;margin-top:5px;font-size:15px}
+.days .risk{background:#ffdfb3;color:#84390a;border:1px dashed #b96728;padding:11px 0}
+.days .ready{background:#214972;color:white}.days .later{background:#f1f4f6;color:#52657b}
+em{font-style:normal;color:#99500e;font-weight:bold}
+@media(max-width:540px){.days{gap:3px}.days b,.days span{font-size:12px}}
+</style></head>
+<body><main><header><div class="line"><strong>铜精矿供应  /  库存衔接</strong><small>虚构情景 · 本周一早上起算</small></div>
+<h1>补给晚一天，下周六就可能断料</h1><p>现有库存可用 12 天，能撑到下周五结束。判断是否出现缺口，要看首批原料何时能投料。</p></header>
+<section><h2>首批补给前，哪天可能缺料？</h2><div class="row"><div class="line"><b>周六早上可投料</b><strong>补给前无缺口</strong></div><div class="days" style="grid-template-columns:repeat(7,1fr)"><span>周一<b class="ok">库存</b></span><span>周二<b class="ok">库存</b></span><span>周三<b class="ok">库存</b></span><span>周四<b class="ok">库存</b></span><span>周五<b class="ok">库存</b></span><span>周六<b class="ready">投料</b></span><span>周日<b class="later">待核</b></span></div></div><div class="row"><div class="line"><b>周日早上可投料</b><strong><em>补给前缺 1 天</em></strong></div><div class="days" style="grid-template-columns:repeat(7,1fr)"><span>周一<b class="ok">库存</b></span><span>周二<b class="ok">库存</b></span><span>周三<b class="ok">库存</b></span><span>周四<b class="ok">库存</b></span><span>周五<b class="ok">库存</b></span><span>周六<b class="risk">缺口</b></span><span>周日<b class="ready">投料</b></span></div></div><p><small>库存表示原料够用，投料标记首次可用日，待核表示还需查补给数量。</small></p><div class="inset"><b>下一步核实</b>核实放行和入厂时间，再查替代料、排产调整与实际投料记录。</div></section>
+<footer>假设每日用量稳定、没有其他补给。只测算首次补给前的缺口，之后的库存和产量未知。情景演示不代表实际减产或预测准确率。</footer></main></body></html>
